@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T2D Gene Burden Test Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --bg-card-hover: #273548;
+            --border: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --accent-orange: #f97316;
+            --accent-pink: #ec4899;
+            --positive: #10b981;
+            --negative: #ef4444;
+            --mixed: #f59e0b;
+            --radius: 12px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1a3e 0%, #0f172a 50%, #1a1a2e 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-subtitle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.8rem;
+            background: rgba(59,130,246,0.12);
+            border: 1px solid rgba(59,130,246,0.25);
+            border-radius: 20px;
+            font-size: 0.78rem;
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            gap: 0.25rem;
+            background: var(--bg-secondary);
+            padding: 4px;
+            border-radius: 10px;
+        }
+        .nav-tab {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-tab:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+        .nav-tab.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        /* Main Layout */
+        .main { max-width: 1600px; margin: 0 auto; padding: 1.5rem 2rem; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card-title .icon { font-size: 1.1rem; }
+
+        /* Stat Cards Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            text-align: center;
+            transition: transform 0.2s, border-color 0.2s;
+            box-shadow: var(--shadow);
+        }
+        .stat-card:hover { transform: translateY(-2px); border-color: var(--accent-blue); }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .stat-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .chart-container {
+            position: relative;
+            height: 340px;
+        }
+        .chart-container-lg {
+            position: relative;
+            height: 400px;
+        }
+
+        /* Tables */
+        .table-controls {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.6rem 1rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        .search-input:focus { outline: none; border-color: var(--accent-blue); }
+        .filter-select {
+            padding: 0.6rem 0.8rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .filter-select:focus { outline: none; border-color: var(--accent-blue); }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .data-table th {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.73rem;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .data-table th:hover { color: var(--accent-blue); }
+        .data-table th.sorted-asc::after { content: ' \u25B2'; font-size: 0.65rem; }
+        .data-table th.sorted-desc::after { content: ' \u25BC'; font-size: 0.65rem; }
+        .data-table td {
+            padding: 0.7rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+        .data-table tr:hover td { background: var(--bg-card-hover); }
+        .data-table tr.clickable { cursor: pointer; }
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .table-wrapper::-webkit-scrollbar { width: 6px; height: 6px; }
+        .table-wrapper::-webkit-scrollbar-track { background: var(--bg-primary); }
+        .table-wrapper::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.73rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge-risk { background: rgba(239,68,68,0.15); color: var(--accent-red); }
+        .badge-protective { background: rgba(16,185,129,0.15); color: var(--accent-green); }
+        .badge-neutral { background: rgba(148,163,184,0.15); color: var(--text-muted); }
+        .badge-significant { background: rgba(245,158,11,0.15); color: var(--accent-yellow); }
+        .badge-missense { background: rgba(59,130,246,0.15); color: var(--accent-blue); }
+        .badge-nonsense { background: rgba(239,68,68,0.15); color: var(--accent-red); }
+        .badge-frameshift { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+        .badge-regulatory { background: rgba(6,182,212,0.15); color: var(--accent-cyan); }
+        .badge-method { background: rgba(249,115,22,0.15); color: var(--accent-orange); }
+
+        /* Gene color dot */
+        .gene-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 0.4rem;
+            flex-shrink: 0;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary { background: var(--accent-blue); color: white; }
+        .btn-primary:hover { background: #2563eb; transform: translateY(-1px); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-secondary { background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--bg-card-hover); }
+        .btn-success { background: var(--accent-green); color: white; }
+        .btn-success:hover { background: #059669; }
+        .btn-danger { background: var(--accent-red); color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Slider */
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .slider-group label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        .slider-group input[type="range"] {
+            flex: 1;
+            max-width: 300px;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--border);
+            border-radius: 3px;
+            outline: none;
+        }
+        .slider-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+            border: 2px solid var(--bg-primary);
+        }
+        .slider-value {
+            font-weight: 700;
+            color: var(--accent-cyan);
+            font-size: 0.95rem;
+            min-width: 50px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 3rem 2rem;
+            overflow-y: auto;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            max-width: 900px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .modal::-webkit-scrollbar { width: 6px; }
+        .modal::-webkit-scrollbar-track { background: var(--bg-primary); }
+        .modal::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            line-height: 1;
+        }
+        .modal-close:hover { color: var(--text-primary); }
+        .modal h2 { font-size: 1.3rem; }
+        .modal h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .modal p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.75rem; }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+        }
+        .detail-label { color: var(--text-muted); }
+        .detail-value { color: var(--text-primary); font-weight: 500; text-align: right; max-width: 60%; }
+
+        /* Burden test results cards */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .result-gene-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            transition: border-color 0.2s;
+        }
+        .result-gene-card:hover { border-color: var(--accent-blue); }
+        .result-gene-card .gene-name {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .result-gene-card .gene-detail {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            padding: 0.2rem 0;
+        }
+        .result-gene-card .gene-detail span:first-child { color: var(--text-muted); }
+
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Progress bar */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-primary);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+
+        /* Top genes cards */
+        .top-genes-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .top-gene-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(51,65,85,0.5);
+        }
+        .top-gene-item:last-child { border-bottom: none; }
+        .top-gene-rank {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .top-gene-info { flex: 1; }
+        .top-gene-name { font-weight: 600; font-size: 0.9rem; }
+        .top-gene-detail { font-size: 0.78rem; color: var(--text-muted); }
+        .top-gene-value {
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-align: right;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .charts-grid { grid-template-columns: 1fr; }
+            .top-genes-row { grid-template-columns: 1fr; }
+            .header-content { flex-direction: column; align-items: flex-start; }
+        }
+        @media (max-width: 600px) {
+            .main { padding: 1rem; }
+            .header { padding: 1rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* No data */
+        .no-data {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+        }
+        .no-data h3 { margin-bottom: 0.5rem; }
+
+        /* Burden test controls */
+        .burden-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: flex-end;
+            margin-bottom: 1.5rem;
+        }
+        .control-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.4rem;
+        }
+
+        /* Bonferroni line label */
+        .chart-annotation {
+            font-size: 0.75rem;
+            color: var(--accent-red);
+        }
+
+        /* Table row variant coloring */
+        .row-missense { border-left: 3px solid var(--accent-blue); }
+        .row-nonsense { border-left: 3px solid var(--accent-red); }
+        .row-frameshift { border-left: 3px solid var(--accent-purple); }
+        .row-regulatory { border-left: 3px solid var(--accent-cyan); }
+
+        .pval-bar {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 3px;
+        }
+
+        /* Summary section in burden */
+        .burden-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .burden-summary-item {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+        }
+        .burden-summary-item .val {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        .burden-summary-item .lbl {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+    <div class="header-content">
+        <div>
+            <h1>T2D Gene Burden Test</h1>
+            <div class="header-subtitle">Rare variant burden analysis across T2D-associated genes</div>
+        </div>
+        <div class="header-right">
+            <span class="header-badge">GRCh38</span>
+            <span class="header-badge">CAST / CMC / WST / SKAT</span>
+            <nav class="nav-tabs" id="mainNav">
+                <button class="nav-tab active" data-tab="overview">Overview</button>
+                <button class="nav-tab" data-tab="genes">Genes</button>
+                <button class="nav-tab" data-tab="variants">Variants</button>
+                <button class="nav-tab" data-tab="burden">Burden Test</button>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="main">
+
+    <!-- ===================== OVERVIEW TAB ===================== -->
+    <div class="tab-content active" id="tab-overview">
+        <!-- Stats Row -->
+        <div class="stats-grid" id="overviewStats"></div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <!-- Manhattan -->
+            <div class="card">
+                <div class="card-title"><span class="icon">&#9679;</span> Gene Manhattan Plot</div>
+                <div class="chart-container-lg">
+                    <canvas id="chartManhattan"></canvas>
+                </div>
+            </div>
+            <!-- Method Comparison -->
+            <div class="card">
+                <div class="card-title"><span class="icon">&#9632;</span> Burden Method Comparison</div>
+                <div class="chart-container-lg">
+                    <canvas id="chartMethods"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="charts-grid">
+            <!-- Variant Type Distribution -->
+            <div class="card">
+                <div class="card-title"><span class="icon">&#9673;</span> Variant Type Distribution</div>
+                <div class="chart-container">
+                    <canvas id="chartVariantTypes"></canvas>
+                </div>
+            </div>
+            <!-- Pathway Distribution -->
+            <div class="card">
+                <div class="card-title"><span class="icon">&#9673;</span> Pathway Distribution</div>
+                <div class="chart-container">
+                    <canvas id="chartPathways"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="charts-grid">
+            <!-- MAF Distribution -->
+            <div class="card">
+                <div class="card-title"><span class="icon">&#9644;</span> MAF Distribution</div>
+                <div class="chart-container">
+                    <canvas id="chartMAF"></canvas>
+                </div>
+            </div>
+            <!-- CADD vs OR Scatter -->
+            <div class="card">
+                <div class="card-title"><span class="icon">&#9670;</span> CADD Score vs Odds Ratio</div>
+                <div class="chart-container">
+                    <canvas id="chartCaddOR"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== GENES TAB ===================== -->
+    <div class="tab-content" id="tab-genes">
+        <div class="card">
+            <div class="card-title"><span class="icon">&#9776;</span> Gene Burden Results</div>
+            <div class="table-controls">
+                <input class="search-input" type="text" id="geneSearch" placeholder="Search genes, pathways, methods...">
+                <select class="filter-select" id="genePathwayFilter">
+                    <option value="">All Pathways</option>
+                </select>
+                <select class="filter-select" id="geneDirectionFilter">
+                    <option value="">All Directions</option>
+                    <option value="risk">Risk (beta &gt; 0)</option>
+                    <option value="protective">Protective (beta &lt; 0)</option>
+                </select>
+                <select class="filter-select" id="geneSignificanceFilter">
+                    <option value="">All</option>
+                    <option value="significant">Significant Only</option>
+                </select>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table" id="genesTable">
+                    <thead>
+                        <tr>
+                            <th data-sort="gene">Gene</th>
+                            <th data-sort="pathway">Pathway</th>
+                            <th data-sort="n_variants">Variants</th>
+                            <th data-sort="n_rare">Rare</th>
+                            <th data-sort="p_value">Burden P-value</th>
+                            <th data-sort="beta">Beta</th>
+                            <th data-sort="method">Method</th>
+                            <th data-sort="direction">Direction</th>
+                        </tr>
+                    </thead>
+                    <tbody id="genesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== VARIANTS TAB ===================== -->
+    <div class="tab-content" id="tab-variants">
+        <div class="card">
+            <div class="card-title"><span class="icon">&#8226;</span> All Variants</div>
+            <div class="table-controls">
+                <input class="search-input" type="text" id="variantSearch" placeholder="Search variant ID, gene, annotation...">
+                <select class="filter-select" id="variantGeneFilter">
+                    <option value="">All Genes</option>
+                </select>
+                <select class="filter-select" id="variantTypeFilter">
+                    <option value="">All Types</option>
+                    <option value="missense">Missense</option>
+                    <option value="nonsense">Nonsense</option>
+                    <option value="frameshift">Frameshift</option>
+                    <option value="regulatory">Regulatory</option>
+                </select>
+            </div>
+            <div class="table-wrapper" style="max-height: 700px;">
+                <table class="data-table" id="variantsTable">
+                    <thead>
+                        <tr>
+                            <th data-sort="gene">Gene</th>
+                            <th data-sort="id">Variant ID</th>
+                            <th data-sort="type">Type</th>
+                            <th data-sort="consequence">Consequence</th>
+                            <th data-sort="maf">MAF</th>
+                            <th data-sort="odds_ratio">Odds Ratio</th>
+                            <th data-sort="cadd">CADD</th>
+                            <th data-sort="annotation">Annotation</th>
+                        </tr>
+                    </thead>
+                    <tbody id="variantsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== BURDEN TEST TAB ===================== -->
+    <div class="tab-content" id="tab-burden">
+        <div class="card">
+            <div class="card-title"><span class="icon">&#9881;</span> Run Burden Test (Demo)</div>
+            <div class="burden-controls">
+                <div class="control-group">
+                    <label>MAF Threshold</label>
+                    <div class="slider-group">
+                        <input type="range" id="mafSlider" min="0.001" max="0.05" step="0.001" value="0.01">
+                        <span class="slider-value" id="mafValue">0.010</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Action</label>
+                    <button class="btn btn-primary" id="runBurdenBtn">
+                        <span>Run Burden Test</span>
+                    </button>
+                </div>
+            </div>
+            <div id="burdenProgress" style="display:none;">
+                <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+                    <div class="spinner"></div>
+                    <span id="burdenProgressText" style="font-size:0.9rem; color:var(--text-secondary);">Running burden tests...</span>
+                </div>
+                <div class="progress-bar"><div class="progress-bar-fill" id="burdenProgressBar" style="width:0%"></div></div>
+            </div>
+        </div>
+
+        <!-- Burden results container (hidden until run) -->
+        <div id="burdenResults" style="display:none;">
+            <!-- Summary stats -->
+            <div class="burden-summary" id="burdenSummaryStats"></div>
+
+            <!-- Top genes row -->
+            <div class="top-genes-row">
+                <div class="card">
+                    <div class="card-title" style="color:var(--accent-red);">Top Risk Genes</div>
+                    <div id="topRiskGenes"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title" style="color:var(--accent-green);">Top Protective Genes</div>
+                    <div id="topProtectiveGenes"></div>
+                </div>
+            </div>
+
+            <!-- Gene results table -->
+            <div class="card">
+                <div class="card-title"><span class="icon">&#9776;</span> Gene Results (All Methods)</div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="burdenResultsTable">
+                        <thead>
+                            <tr>
+                                <th>Gene</th>
+                                <th>CAST p</th>
+                                <th>CMC p</th>
+                                <th>WST p</th>
+                                <th>SKAT p</th>
+                                <th>Combined OR</th>
+                                <th>Direction</th>
+                                <th>Carrier Count</th>
+                            </tr>
+                        </thead>
+                        <tbody id="burdenResultsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Charts row -->
+            <div class="charts-grid">
+                <div class="card">
+                    <div class="card-title"><span class="icon">&#9673;</span> Method Comparison (Radar)</div>
+                    <div class="chart-container-lg">
+                        <canvas id="chartBurdenRadar"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><span class="icon">&#9670;</span> QQ Plot (Observed vs Expected)</div>
+                    <div class="chart-container-lg">
+                        <canvas id="chartQQ"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- Gene Detail Modal -->
+<div class="modal-overlay" id="geneModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modalGeneTitle"></h2>
+            <button class="modal-close" id="modalClose">&times;</button>
+        </div>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+<script>
+// ============================
+// State & Data
+// ============================
+let DB = null;
+let chartInstances = {};
+let geneSortCol = 'p_value';
+let geneSortAsc = true;
+let variantSortCol = 'cadd';
+let variantSortAsc = false;
+
+// ============================
+// Data Loading
+// ============================
+async function loadData() {
+    try {
+        const resp = await fetch('/api/database');
+        DB = await resp.json();
+    } catch (e) {
+        try {
+            const resp = await fetch('data/t2d_burden_db.json');
+            DB = await resp.json();
+        } catch (e2) {
+            console.error('Failed to load data:', e2);
+            document.querySelector('.main').innerHTML = '<div class="no-data"><h3>Failed to Load Data</h3><p>Could not reach /api/database or data/t2d_burden_db.json</p></div>';
+            return;
+        }
+    }
+    initDashboard();
+}
+
+// ============================
+// Initialize
+// ============================
+function initDashboard() {
+    renderOverviewStats();
+    renderManhattanChart();
+    renderMethodComparisonChart();
+    renderVariantTypesChart();
+    renderPathwayChart();
+    renderMAFChart();
+    renderCaddORChart();
+    populateFilters();
+    renderGenesTable();
+    renderVariantsTable();
+}
+
+// ============================
+// Helpers
+// ============================
+function getAllVariants() {
+    const all = [];
+    DB.genes.forEach(g => {
+        g.variants.forEach(v => {
+            all.push({ ...v, gene: g.gene, geneColor: g.color });
+        });
+    });
+    return all;
+}
+
+function formatPval(p) {
+    if (p === null || p === undefined) return '-';
+    if (p < 1e-100) return '< 1e-100';
+    if (p < 0.001) return p.toExponential(1);
+    return p.toPrecision(3);
+}
+
+function negLog10(p) {
+    if (!p || p <= 0) return 0;
+    return -Math.log10(p);
+}
+
+function getConsequenceBadge(type) {
+    const t = (type || '').toLowerCase();
+    if (t.includes('missense')) return '<span class="badge badge-missense">missense</span>';
+    if (t.includes('nonsense') || t.includes('stop_gained')) return '<span class="badge badge-nonsense">nonsense</span>';
+    if (t.includes('frameshift')) return '<span class="badge badge-frameshift">frameshift</span>';
+    if (t.includes('regulatory') || t.includes('intronic')) return '<span class="badge badge-regulatory">regulatory</span>';
+    return '<span class="badge badge-neutral">' + type + '</span>';
+}
+
+function getConsequenceRowClass(type) {
+    const t = (type || '').toLowerCase();
+    if (t.includes('missense')) return 'row-missense';
+    if (t.includes('nonsense') || t.includes('stop_gained')) return 'row-nonsense';
+    if (t.includes('frameshift')) return 'row-frameshift';
+    if (t.includes('regulatory') || t.includes('intronic')) return 'row-regulatory';
+    return '';
+}
+
+function getDirectionBadge(beta) {
+    if (beta > 0) return '<span class="badge badge-risk">Risk</span>';
+    if (beta < 0) return '<span class="badge badge-protective">Protective</span>';
+    return '<span class="badge badge-neutral">Neutral</span>';
+}
+
+function bonferroniThreshold(nGenes) {
+    return 0.05 / nGenes;
+}
+
+function destroyChart(id) {
+    if (chartInstances[id]) {
+        chartInstances[id].destroy();
+        delete chartInstances[id];
+    }
+}
+
+const CHART_COLORS = {
+    blue: '#3b82f6',
+    green: '#10b981',
+    red: '#ef4444',
+    yellow: '#f59e0b',
+    purple: '#8b5cf6',
+    cyan: '#06b6d4',
+    orange: '#f97316',
+    pink: '#ec4899',
+    teal: '#14b8a6',
+    indigo: '#6366f1'
+};
+
+const CHART_DEFAULTS = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+        legend: {
+            labels: { color: '#94a3b8', font: { size: 11 } }
+        }
+    },
+    scales: {}
+};
+
+function chartScaleOpts(axisLabel) {
+    return {
+        ticks: { color: '#94a3b8', font: { size: 10 } },
+        grid: { color: 'rgba(51,65,85,0.5)' },
+        title: axisLabel ? { display: true, text: axisLabel, color: '#94a3b8', font: { size: 11 } } : undefined
+    };
+}
+
+// ============================
+// OVERVIEW TAB
+// ============================
+function renderOverviewStats() {
+    const genes = DB.genes;
+    const allVars = getAllVariants();
+    const rareVars = allVars.filter(v => v.maf < 0.01);
+    const bonf = bonferroniThreshold(genes.length);
+    const sigGenes = genes.filter(g => g.burden_result.p_value < bonf);
+    const avgP = genes.reduce((s, g) => s + g.burden_result.p_value, 0) / genes.length;
+
+    const stats = [
+        { value: genes.length, label: 'Total Genes', color: CHART_COLORS.blue },
+        { value: allVars.length, label: 'Total Variants', color: CHART_COLORS.cyan },
+        { value: rareVars.length, label: 'Rare Variants', sub: 'MAF < 0.01', color: CHART_COLORS.purple },
+        { value: sigGenes.length, label: 'Significant Genes', sub: 'Bonferroni corrected', color: CHART_COLORS.yellow },
+        { value: formatPval(avgP), label: 'Avg P-value', color: CHART_COLORS.green }
+    ];
+
+    document.getElementById('overviewStats').innerHTML = stats.map(s =>
+        `<div class="stat-card">
+            <div class="stat-value" style="color:${s.color}">${s.value}</div>
+            <div class="stat-label">${s.label}</div>
+            ${s.sub ? `<div class="stat-sub">${s.sub}</div>` : ''}
+        </div>`
+    ).join('');
+}
+
+// 1) Manhattan Chart
+function renderManhattanChart() {
+    destroyChart('manhattan');
+    const genes = [...DB.genes].sort((a, b) => a.burden_result.p_value - b.burden_result.p_value);
+    const bonf = negLog10(bonferroniThreshold(genes.length));
+
+    const ctx = document.getElementById('chartManhattan').getContext('2d');
+    chartInstances['manhattan'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: genes.map(g => g.gene),
+            datasets: [{
+                label: '-log10(p-value)',
+                data: genes.map(g => negLog10(g.burden_result.p_value)),
+                backgroundColor: genes.map(g => g.color + 'cc'),
+                borderColor: genes.map(g => g.color),
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => {
+                            const g = genes[ctx.dataIndex];
+                            return [
+                                `-log10(p) = ${ctx.raw.toFixed(2)}`,
+                                `p = ${formatPval(g.burden_result.p_value)}`,
+                                `Beta = ${g.burden_result.beta}`,
+                                `Method: ${g.burden_result.method}`
+                            ];
+                        }
+                    }
+                },
+                annotation: undefined
+            },
+            scales: {
+                x: {
+                    ...chartScaleOpts('-log10(p-value)'),
+                    beginAtZero: true
+                },
+                y: {
+                    ticks: { color: '#94a3b8', font: { size: 10 } },
+                    grid: { display: false }
+                }
+            }
+        },
+        plugins: [{
+            id: 'bonferroniLine',
+            afterDraw(chart) {
+                const xScale = chart.scales.x;
+                const yScale = chart.scales.y;
+                const xPos = xScale.getPixelForValue(bonf);
+                if (xPos >= xScale.left && xPos <= xScale.right) {
+                    const ctx2 = chart.ctx;
+                    ctx2.save();
+                    ctx2.beginPath();
+                    ctx2.moveTo(xPos, yScale.top);
+                    ctx2.lineTo(xPos, yScale.bottom);
+                    ctx2.setLineDash([6, 4]);
+                    ctx2.strokeStyle = '#ef4444';
+                    ctx2.lineWidth = 2;
+                    ctx2.stroke();
+                    ctx2.fillStyle = '#ef4444';
+                    ctx2.font = '10px sans-serif';
+                    ctx2.textAlign = 'left';
+                    ctx2.fillText('Bonferroni', xPos + 4, yScale.top + 12);
+                    ctx2.restore();
+                }
+            }
+        }]
+    });
+}
+
+// 2) Method Comparison
+function renderMethodComparisonChart() {
+    destroyChart('methods');
+    const genes = DB.genes;
+    const methods = ['CAST', 'CMC', 'WST', 'SKAT'];
+    const methodColors = {
+        CAST: CHART_COLORS.blue,
+        CMC: CHART_COLORS.green,
+        WST: CHART_COLORS.orange,
+        SKAT: CHART_COLORS.purple
+    };
+
+    // Simulate p-values for methods not used as primary
+    function simMethodPvals(gene) {
+        const base = gene.burden_result.p_value;
+        const primary = gene.burden_result.method;
+        const result = {};
+        methods.forEach(m => {
+            if (m === primary) {
+                result[m] = base;
+            } else {
+                // Simulate variation: multiply by a factor based on method differences
+                const factors = { CAST: 2.5, CMC: 1.8, WST: 0.7, SKAT: 1.2 };
+                const f = factors[m] / factors[primary];
+                let p = base * f * (0.5 + Math.random());
+                result[m] = Math.min(1, Math.max(1e-20, p));
+            }
+        });
+        return result;
+    }
+
+    // Cache simulated values
+    const geneMethodPvals = genes.map(g => simMethodPvals(g));
+
+    const datasets = methods.map(m => ({
+        label: m,
+        data: genes.map((g, i) => negLog10(geneMethodPvals[i][m])),
+        backgroundColor: methodColors[m] + '99',
+        borderColor: methodColors[m],
+        borderWidth: 1,
+        borderRadius: 3
+    }));
+
+    const ctx = document.getElementById('chartMethods').getContext('2d');
+    chartInstances['methods'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: genes.map(g => g.gene),
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { labels: { color: '#94a3b8', font: { size: 10 } }, position: 'top' },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => `${ctx.dataset.label}: -log10(p) = ${ctx.raw.toFixed(2)}`
+                    }
+                }
+            },
+            scales: {
+                x: { ticks: { color: '#94a3b8', font: { size: 9 }, maxRotation: 45 }, grid: { display: false } },
+                y: chartScaleOpts('-log10(p-value)')
+            }
+        }
+    });
+}
+
+// 3) Variant Type Distribution (doughnut)
+function renderVariantTypesChart() {
+    destroyChart('variantTypes');
+    const allVars = getAllVariants();
+    const typeCounts = {};
+    allVars.forEach(v => {
+        const t = v.type || 'unknown';
+        typeCounts[t] = (typeCounts[t] || 0) + 1;
+    });
+    const labels = Object.keys(typeCounts);
+    const data = Object.values(typeCounts);
+    const colors = [CHART_COLORS.blue, CHART_COLORS.red, CHART_COLORS.purple, CHART_COLORS.cyan, CHART_COLORS.orange, CHART_COLORS.yellow];
+
+    const ctx = document.getElementById('chartVariantTypes').getContext('2d');
+    chartInstances['variantTypes'] = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+            datasets: [{
+                data: data,
+                backgroundColor: colors.slice(0, labels.length).map(c => c + 'cc'),
+                borderColor: colors.slice(0, labels.length),
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '55%',
+            plugins: {
+                legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 11 }, padding: 12 } },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => {
+                            const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                            const pct = ((ctx.raw / total) * 100).toFixed(1);
+                            return `${ctx.label}: ${ctx.raw} (${pct}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// 4) Pathway Distribution (doughnut)
+function renderPathwayChart() {
+    destroyChart('pathways');
+    const pathwayCounts = {};
+    DB.genes.forEach(g => {
+        const p = g.pathway || 'Unknown';
+        pathwayCounts[p] = (pathwayCounts[p] || 0) + 1;
+    });
+    const labels = Object.keys(pathwayCounts);
+    const data = Object.values(pathwayCounts);
+    const colors = [
+        '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
+        '#06b6d4', '#f97316', '#ec4899', '#14b8a6', '#6366f1',
+        '#84cc16', '#a855f7', '#f43f5e', '#22d3ee'
+    ];
+
+    const ctx = document.getElementById('chartPathways').getContext('2d');
+    chartInstances['pathways'] = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: colors.slice(0, labels.length).map(c => c + 'bb'),
+                borderColor: colors.slice(0, labels.length),
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '55%',
+            plugins: {
+                legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 10 }, padding: 10 } }
+            }
+        }
+    });
+}
+
+// 5) MAF Distribution (histogram)
+function renderMAFChart() {
+    destroyChart('maf');
+    const allVars = getAllVariants();
+    // Bin edges
+    const bins = [
+        { label: '<0.0001', min: 0, max: 0.0001 },
+        { label: '0.0001-0.001', min: 0.0001, max: 0.001 },
+        { label: '0.001-0.005', min: 0.001, max: 0.005 },
+        { label: '0.005-0.01', min: 0.005, max: 0.01 },
+        { label: '0.01-0.05', min: 0.01, max: 0.05 },
+        { label: '0.05-0.10', min: 0.05, max: 0.10 },
+        { label: '0.10-0.25', min: 0.10, max: 0.25 },
+        { label: '>0.25', min: 0.25, max: 1.0 }
+    ];
+    const counts = bins.map(b => allVars.filter(v => v.maf >= b.min && v.maf < b.max).length);
+    // Color gradient from rare (purple) to common (blue)
+    const binColors = ['#8b5cf6', '#7c3aed', '#6366f1', '#4f46e5', '#3b82f6', '#0ea5e9', '#06b6d4', '#14b8a6'];
+
+    const ctx = document.getElementById('chartMAF').getContext('2d');
+    chartInstances['maf'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: bins.map(b => b.label),
+            datasets: [{
+                label: 'Variants',
+                data: counts,
+                backgroundColor: binColors.map(c => c + 'cc'),
+                borderColor: binColors,
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => `${ctx.raw} variants`
+                    }
+                }
+            },
+            scales: {
+                x: { ...chartScaleOpts('MAF Range'), ticks: { color: '#94a3b8', font: { size: 9 }, maxRotation: 45 } },
+                y: { ...chartScaleOpts('Count'), beginAtZero: true }
+            }
+        }
+    });
+}
+
+// 6) CADD vs Odds Ratio scatter
+function renderCaddORChart() {
+    destroyChart('caddOR');
+    const allVars = getAllVariants();
+
+    // Group by gene for coloring
+    const geneMap = {};
+    DB.genes.forEach(g => { geneMap[g.gene] = g.color; });
+
+    const datasets = DB.genes.map(g => {
+        const gvars = allVars.filter(v => v.gene === g.gene);
+        return {
+            label: g.gene,
+            data: gvars.map(v => ({ x: v.cadd, y: v.odds_ratio, id: v.id })),
+            backgroundColor: g.color + 'bb',
+            borderColor: g.color,
+            borderWidth: 1,
+            pointRadius: 5,
+            pointHoverRadius: 7
+        };
+    });
+
+    const ctx = document.getElementById('chartCaddOR').getContext('2d');
+    chartInstances['caddOR'] = new Chart(ctx, {
+        type: 'scatter',
+        data: { datasets: datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 9 }, padding: 8, usePointStyle: true, pointStyle: 'circle' } },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => {
+                            const d = ctx.raw;
+                            return [
+                                `${ctx.dataset.label}: ${d.id}`,
+                                `CADD: ${d.x}`,
+                                `OR: ${d.y}`
+                            ];
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: chartScaleOpts('CADD Score'),
+                y: chartScaleOpts('Odds Ratio')
+            }
+        },
+        plugins: [{
+            id: 'orLine',
+            afterDraw(chart) {
+                const yScale = chart.scales.y;
+                const xScale = chart.scales.x;
+                const yPos = yScale.getPixelForValue(1);
+                if (yPos >= yScale.top && yPos <= yScale.bottom) {
+                    const ctx2 = chart.ctx;
+                    ctx2.save();
+                    ctx2.beginPath();
+                    ctx2.moveTo(xScale.left, yPos);
+                    ctx2.lineTo(xScale.right, yPos);
+                    ctx2.setLineDash([4, 4]);
+                    ctx2.strokeStyle = '#94a3b8';
+                    ctx2.lineWidth = 1;
+                    ctx2.stroke();
+                    ctx2.fillStyle = '#94a3b8';
+                    ctx2.font = '9px sans-serif';
+                    ctx2.fillText('OR = 1', xScale.right - 40, yPos - 5);
+                    ctx2.restore();
+                }
+            }
+        }]
+    });
+}
+
+// ============================
+// GENES TAB
+// ============================
+function populateFilters() {
+    // Pathways
+    const pathways = [...new Set(DB.genes.map(g => g.pathway))].sort();
+    const pf = document.getElementById('genePathwayFilter');
+    pathways.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        pf.appendChild(opt);
+    });
+
+    // Gene filter for variants tab
+    const gf = document.getElementById('variantGeneFilter');
+    DB.genes.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.gene;
+        opt.textContent = g.gene;
+        gf.appendChild(opt);
+    });
+}
+
+function renderGenesTable() {
+    const search = document.getElementById('geneSearch').value.toLowerCase();
+    const pathway = document.getElementById('genePathwayFilter').value;
+    const direction = document.getElementById('geneDirectionFilter').value;
+    const sig = document.getElementById('geneSignificanceFilter').value;
+    const bonf = bonferroniThreshold(DB.genes.length);
+
+    let genes = [...DB.genes];
+
+    // Filter
+    if (search) {
+        genes = genes.filter(g =>
+            g.gene.toLowerCase().includes(search) ||
+            g.full_name.toLowerCase().includes(search) ||
+            g.pathway.toLowerCase().includes(search) ||
+            g.burden_result.method.toLowerCase().includes(search)
+        );
+    }
+    if (pathway) genes = genes.filter(g => g.pathway === pathway);
+    if (direction === 'risk') genes = genes.filter(g => g.burden_result.beta > 0);
+    if (direction === 'protective') genes = genes.filter(g => g.burden_result.beta < 0);
+    if (sig === 'significant') genes = genes.filter(g => g.burden_result.p_value < bonf);
+
+    // Sort
+    genes.sort((a, b) => {
+        let va, vb;
+        switch (geneSortCol) {
+            case 'gene': va = a.gene; vb = b.gene; break;
+            case 'pathway': va = a.pathway; vb = b.pathway; break;
+            case 'n_variants': va = a.burden_result.n_variants; vb = b.burden_result.n_variants; break;
+            case 'n_rare': va = a.burden_result.n_rare; vb = b.burden_result.n_rare; break;
+            case 'p_value': va = a.burden_result.p_value; vb = b.burden_result.p_value; break;
+            case 'beta': va = a.burden_result.beta; vb = b.burden_result.beta; break;
+            case 'method': va = a.burden_result.method; vb = b.burden_result.method; break;
+            case 'direction': va = a.burden_result.beta; vb = b.burden_result.beta; break;
+            default: va = a.burden_result.p_value; vb = b.burden_result.p_value;
+        }
+        if (typeof va === 'string') {
+            return geneSortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        }
+        return geneSortAsc ? va - vb : vb - va;
+    });
+
+    const tbody = document.getElementById('genesTableBody');
+    tbody.innerHTML = genes.map(g => {
+        const br = g.burden_result;
+        const isSig = br.p_value < bonf;
+        return `<tr class="clickable" data-gene="${g.gene}">
+            <td><span class="gene-dot" style="background:${g.color}"></span><strong>${g.gene}</strong></td>
+            <td style="font-size:0.8rem;color:var(--text-secondary)">${g.pathway}</td>
+            <td>${br.n_variants}</td>
+            <td>${br.n_rare}</td>
+            <td>
+                <span style="color:${isSig ? 'var(--accent-yellow)' : 'var(--text-secondary)'};font-weight:${isSig ? '700' : '400'}">${formatPval(br.p_value)}</span>
+                ${isSig ? '<span class="badge badge-significant" style="margin-left:0.3rem;font-size:0.65rem;">SIG</span>' : ''}
+            </td>
+            <td style="color:${br.beta > 0 ? 'var(--accent-red)' : 'var(--accent-green)'};font-weight:600">${br.beta > 0 ? '+' : ''}${br.beta.toFixed(3)}</td>
+            <td><span class="badge badge-method">${br.method}</span></td>
+            <td>${getDirectionBadge(br.beta)}</td>
+        </tr>`;
+    }).join('');
+
+    // Update header sort indicators
+    document.querySelectorAll('#genesTable th').forEach(th => {
+        th.classList.remove('sorted-asc', 'sorted-desc');
+        if (th.dataset.sort === geneSortCol) {
+            th.classList.add(geneSortAsc ? 'sorted-asc' : 'sorted-desc');
+        }
+    });
+}
+
+// ============================
+// VARIANTS TAB
+// ============================
+function renderVariantsTable() {
+    const search = document.getElementById('variantSearch').value.toLowerCase();
+    const geneFilter = document.getElementById('variantGeneFilter').value;
+    const typeFilter = document.getElementById('variantTypeFilter').value;
+
+    let variants = getAllVariants();
+
+    if (search) {
+        variants = variants.filter(v =>
+            v.id.toLowerCase().includes(search) ||
+            v.gene.toLowerCase().includes(search) ||
+            (v.annotation || '').toLowerCase().includes(search) ||
+            v.type.toLowerCase().includes(search)
+        );
+    }
+    if (geneFilter) variants = variants.filter(v => v.gene === geneFilter);
+    if (typeFilter) {
+        variants = variants.filter(v => {
+            const t = v.type.toLowerCase();
+            if (typeFilter === 'regulatory') return t.includes('intronic') || t.includes('regulatory');
+            return t.includes(typeFilter);
+        });
+    }
+
+    // Sort
+    variants.sort((a, b) => {
+        let va, vb;
+        switch (variantSortCol) {
+            case 'gene': va = a.gene; vb = b.gene; break;
+            case 'id': va = a.id; vb = b.id; break;
+            case 'type': va = a.type; vb = b.type; break;
+            case 'consequence': va = a.consequence; vb = b.consequence; break;
+            case 'maf': va = a.maf; vb = b.maf; break;
+            case 'odds_ratio': va = a.odds_ratio; vb = b.odds_ratio; break;
+            case 'cadd': va = a.cadd; vb = b.cadd; break;
+            case 'annotation': va = a.annotation || ''; vb = b.annotation || ''; break;
+            default: va = a.cadd; vb = b.cadd;
+        }
+        if (typeof va === 'string') {
+            return variantSortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        }
+        return variantSortAsc ? va - vb : vb - va;
+    });
+
+    const tbody = document.getElementById('variantsTableBody');
+    tbody.innerHTML = variants.map(v => {
+        const rowClass = getConsequenceRowClass(v.type);
+        return `<tr class="${rowClass}">
+            <td><span class="gene-dot" style="background:${v.geneColor}"></span><strong>${v.gene}</strong></td>
+            <td style="font-family:monospace;font-size:0.82rem;">${v.id}</td>
+            <td>${getConsequenceBadge(v.type)}</td>
+            <td style="font-size:0.78rem;color:var(--text-secondary)">${v.consequence}</td>
+            <td style="font-family:monospace;">${v.maf}</td>
+            <td style="color:${v.odds_ratio > 1 ? 'var(--accent-red)' : v.odds_ratio < 1 ? 'var(--accent-green)' : 'var(--text-secondary)'};font-weight:600">${v.odds_ratio.toFixed(2)}</td>
+            <td><span style="font-weight:600">${v.cadd.toFixed(1)}</span></td>
+            <td style="max-width:300px;font-size:0.78rem;color:var(--text-secondary);line-height:1.4;">${v.annotation || '-'}</td>
+        </tr>`;
+    }).join('');
+
+    // Update header sort indicators
+    document.querySelectorAll('#variantsTable th').forEach(th => {
+        th.classList.remove('sorted-asc', 'sorted-desc');
+        if (th.dataset.sort === variantSortCol) {
+            th.classList.add(variantSortAsc ? 'sorted-asc' : 'sorted-desc');
+        }
+    });
+}
+
+// ============================
+// GENE MODAL
+// ============================
+function openGeneModal(geneName) {
+    const gene = DB.genes.find(g => g.gene === geneName);
+    if (!gene) return;
+    const br = gene.burden_result;
+    const bonf = bonferroniThreshold(DB.genes.length);
+    const isSig = br.p_value < bonf;
+
+    document.getElementById('modalGeneTitle').innerHTML =
+        `<span class="gene-dot" style="background:${gene.color};width:14px;height:14px;"></span> ${gene.gene} <span style="font-weight:400;font-size:0.85rem;color:var(--text-muted)">- ${gene.full_name}</span>`;
+
+    let html = '';
+
+    // Details
+    html += `<h3>Gene Information</h3>`;
+    html += `<div class="detail-row"><span class="detail-label">Chromosome</span><span class="detail-value">chr${gene.chromosome}: ${gene.start.toLocaleString()} - ${gene.end.toLocaleString()}</span></div>`;
+    html += `<div class="detail-row"><span class="detail-label">Pathway</span><span class="detail-value">${gene.pathway}</span></div>`;
+    html += `<div class="detail-row"><span class="detail-label">Burden P-value</span><span class="detail-value" style="color:${isSig ? 'var(--accent-yellow)' : 'var(--text-primary)'}">${formatPval(br.p_value)} ${isSig ? '(Significant)' : ''}</span></div>`;
+    html += `<div class="detail-row"><span class="detail-label">Beta (Effect Size)</span><span class="detail-value" style="color:${br.beta > 0 ? 'var(--accent-red)' : 'var(--accent-green)'}">${br.beta > 0 ? '+' : ''}${br.beta}</span></div>`;
+    html += `<div class="detail-row"><span class="detail-label">Direction</span><span class="detail-value">${getDirectionBadge(br.beta)}</span></div>`;
+    html += `<div class="detail-row"><span class="detail-label">Method</span><span class="detail-value"><span class="badge badge-method">${br.method}</span></span></div>`;
+    html += `<div class="detail-row"><span class="detail-label">Total Variants</span><span class="detail-value">${br.n_variants}</span></div>`;
+    html += `<div class="detail-row"><span class="detail-label">Rare Variants</span><span class="detail-value">${br.n_rare}</span></div>`;
+
+    // Function
+    html += `<h3>Function</h3>`;
+    html += `<p>${gene.function}</p>`;
+
+    // T2D Relevance
+    html += `<h3>T2D Relevance</h3>`;
+    html += `<p>${gene.t2d_relevance}</p>`;
+
+    // Variants table
+    html += `<h3>Variants (${gene.variants.length})</h3>`;
+    html += `<div style="overflow-x:auto;">`;
+    html += `<table class="data-table" style="font-size:0.8rem;">
+        <thead><tr>
+            <th style="cursor:default;">ID</th>
+            <th style="cursor:default;">Type</th>
+            <th style="cursor:default;">MAF</th>
+            <th style="cursor:default;">OR</th>
+            <th style="cursor:default;">CADD</th>
+            <th style="cursor:default;">Annotation</th>
+        </tr></thead><tbody>`;
+
+    gene.variants.forEach(v => {
+        html += `<tr class="${getConsequenceRowClass(v.type)}">
+            <td style="font-family:monospace;">${v.id}</td>
+            <td>${getConsequenceBadge(v.type)}</td>
+            <td style="font-family:monospace;">${v.maf}</td>
+            <td style="color:${v.odds_ratio > 1 ? 'var(--accent-red)' : v.odds_ratio < 1 ? 'var(--accent-green)' : 'var(--text-secondary)'};font-weight:600">${v.odds_ratio.toFixed(2)}</td>
+            <td>${v.cadd.toFixed(1)}</td>
+            <td style="max-width:280px;font-size:0.78rem;color:var(--text-secondary);line-height:1.3;">${v.annotation || '-'}</td>
+        </tr>`;
+    });
+
+    html += `</tbody></table></div>`;
+
+    document.getElementById('modalContent').innerHTML = html;
+    document.getElementById('geneModal').classList.add('active');
+}
+
+// ============================
+// BURDEN TEST TAB
+// ============================
+function runBurdenTest() {
+    const mafThreshold = parseFloat(document.getElementById('mafSlider').value);
+    const btn = document.getElementById('runBurdenBtn');
+    const progress = document.getElementById('burdenProgress');
+    const progressBar = document.getElementById('burdenProgressBar');
+    const progressText = document.getElementById('burdenProgressText');
+    const results = document.getElementById('burdenResults');
+
+    btn.disabled = true;
+    progress.style.display = 'block';
+    results.style.display = 'none';
+    progressBar.style.width = '0%';
+
+    // Simulate API call, or if we have the API, call it
+    const steps = ['Filtering rare variants...', 'Running CAST...', 'Running CMC...', 'Running WST...', 'Running SKAT...', 'Computing combined statistics...', 'Generating QQ plot data...', 'Complete!'];
+    let step = 0;
+
+    function nextStep() {
+        if (step < steps.length) {
+            progressText.textContent = steps[step];
+            progressBar.style.width = `${((step + 1) / steps.length) * 100}%`;
+            step++;
+            setTimeout(nextStep, 300 + Math.random() * 400);
+        } else {
+            progress.style.display = 'none';
+            btn.disabled = false;
+            generateBurdenResults(mafThreshold);
+            results.style.display = 'block';
+        }
+    }
+
+    // Try actual API first
+    fetch('/api/burden/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ maf_threshold: mafThreshold })
+    })
+    .then(r => r.json())
+    .then(data => {
+        progress.style.display = 'none';
+        btn.disabled = false;
+        if (data && data.gene_results) {
+            renderBurdenFromAPI(data);
+        } else {
+            generateBurdenResults(mafThreshold);
+        }
+        results.style.display = 'block';
+    })
+    .catch(() => {
+        // Fallback: simulate
+        nextStep();
+    });
+}
+
+function generateBurdenResults(mafThreshold) {
+    const genes = DB.genes;
+    const methods = ['CAST', 'CMC', 'WST', 'SKAT'];
+
+    // Simulate comprehensive results
+    const geneResults = genes.map(g => {
+        const rareVars = g.variants.filter(v => v.maf < mafThreshold);
+        const base = g.burden_result.p_value;
+        const primary = g.burden_result.method;
+
+        const methodPvals = {};
+        methods.forEach(m => {
+            if (m === primary) {
+                methodPvals[m] = base;
+            } else {
+                const factors = { CAST: 2.2, CMC: 1.6, WST: 0.8, SKAT: 1.1 };
+                const f = factors[m] / factors[primary];
+                let p = base * f * (0.6 + Math.random() * 0.8);
+                methodPvals[m] = Math.min(1, Math.max(1e-20, p));
+            }
+        });
+
+        // Combined OR
+        const avgOR = rareVars.length > 0
+            ? rareVars.reduce((s, v) => s + v.odds_ratio, 0) / rareVars.length
+            : 1;
+
+        const carrierCount = rareVars.length > 0
+            ? Math.round(rareVars.reduce((s, v) => s + v.maf * 20000, 0))
+            : 0;
+
+        return {
+            gene: g.gene,
+            color: g.color,
+            full_name: g.full_name,
+            pathway: g.pathway,
+            method_pvals: methodPvals,
+            combined_or: avgOR,
+            direction: g.burden_result.beta > 0 ? 'Risk' : 'Protective',
+            beta: g.burden_result.beta,
+            carrier_count: carrierCount,
+            n_rare: rareVars.length,
+            best_pval: Math.min(...Object.values(methodPvals))
+        };
+    });
+
+    // Sort by best p-value
+    geneResults.sort((a, b) => a.best_pval - b.best_pval);
+
+    const topRisk = geneResults.filter(g => g.direction === 'Risk').slice(0, 5);
+    const topProtective = geneResults.filter(g => g.direction === 'Protective').slice(0, 5);
+
+    const allVars = getAllVariants();
+    const rareTotal = allVars.filter(v => v.maf < mafThreshold).length;
+    const nSig = geneResults.filter(g => g.best_pval < bonferroniThreshold(genes.length)).length;
+
+    // Render summary
+    renderBurdenSummary({
+        n_genes: genes.length,
+        n_genes_significant: nSig,
+        n_variants_total: allVars.length,
+        n_variants_rare: rareTotal,
+        maf_threshold: mafThreshold,
+        method_summary: 'CAST, CMC, WST, SKAT'
+    });
+
+    // Render top genes
+    renderTopGenes(topRisk, topProtective);
+
+    // Render results table
+    renderBurdenTable(geneResults);
+
+    // Render charts
+    renderBurdenRadar(geneResults);
+    renderQQPlot(geneResults);
+}
+
+function renderBurdenFromAPI(data) {
+    renderBurdenSummary(data);
+    renderTopGenes(data.top_risk_genes || [], data.top_protective_genes || []);
+    if (data.gene_results) renderBurdenTable(data.gene_results);
+    if (data.gene_results) {
+        renderBurdenRadar(data.gene_results);
+        renderQQPlot(data.gene_results);
+    }
+}
+
+function renderBurdenSummary(info) {
+    const items = [
+        { val: info.n_genes, lbl: 'Genes Tested', color: CHART_COLORS.blue },
+        { val: info.n_genes_significant, lbl: 'Significant', color: CHART_COLORS.yellow },
+        { val: info.n_variants_total, lbl: 'Total Variants', color: CHART_COLORS.cyan },
+        { val: info.n_variants_rare, lbl: 'Rare Variants', color: CHART_COLORS.purple },
+        { val: info.maf_threshold, lbl: 'MAF Threshold', color: CHART_COLORS.orange },
+        { val: info.method_summary || '4 methods', lbl: 'Methods', color: CHART_COLORS.green }
+    ];
+
+    document.getElementById('burdenSummaryStats').innerHTML = items.map(i =>
+        `<div class="burden-summary-item">
+            <div class="val" style="color:${i.color}">${i.val}</div>
+            <div class="lbl">${i.lbl}</div>
+        </div>`
+    ).join('');
+}
+
+function renderTopGenes(risk, protective) {
+    function renderList(genes, container, isRisk) {
+        const el = document.getElementById(container);
+        if (!genes.length) {
+            el.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem;padding:0.5rem;">None found</div>';
+            return;
+        }
+        el.innerHTML = genes.map((g, i) => {
+            const color = isRisk ? 'var(--accent-red)' : 'var(--accent-green)';
+            const bgColor = isRisk ? 'rgba(239,68,68,0.15)' : 'rgba(16,185,129,0.15)';
+            return `<div class="top-gene-item">
+                <div class="top-gene-rank" style="background:${bgColor};color:${color}">${i + 1}</div>
+                <div class="top-gene-info">
+                    <div class="top-gene-name"><span class="gene-dot" style="background:${g.color}"></span>${g.gene}</div>
+                    <div class="top-gene-detail">${g.pathway || ''} &middot; ${g.n_rare} rare variants</div>
+                </div>
+                <div class="top-gene-value" style="color:${color}">
+                    OR ${g.combined_or.toFixed(2)}<br>
+                    <span style="font-size:0.75rem;color:var(--text-muted)">p=${formatPval(g.best_pval)}</span>
+                </div>
+            </div>`;
+        }).join('');
+    }
+    renderList(risk, 'topRiskGenes', true);
+    renderList(protective, 'topProtectiveGenes', false);
+}
+
+function renderBurdenTable(results) {
+    const bonf = bonferroniThreshold(DB.genes.length);
+    const tbody = document.getElementById('burdenResultsBody');
+    tbody.innerHTML = results.map(g => {
+        const mp = g.method_pvals;
+        function pCell(p) {
+            const sig = p < bonf;
+            return `<td style="font-family:monospace;font-size:0.8rem;color:${sig ? 'var(--accent-yellow)' : 'var(--text-secondary)'};font-weight:${sig ? '700' : '400'}">${formatPval(p)}</td>`;
+        }
+        return `<tr>
+            <td><span class="gene-dot" style="background:${g.color}"></span><strong>${g.gene}</strong></td>
+            ${pCell(mp.CAST)}
+            ${pCell(mp.CMC)}
+            ${pCell(mp.WST)}
+            ${pCell(mp.SKAT)}
+            <td style="color:${g.combined_or > 1 ? 'var(--accent-red)' : 'var(--accent-green)'};font-weight:700;">${g.combined_or.toFixed(2)}</td>
+            <td>${getDirectionBadge(g.beta || (g.direction === 'Risk' ? 1 : -1))}</td>
+            <td>${g.carrier_count.toLocaleString()}</td>
+        </tr>`;
+    }).join('');
+}
+
+// Radar chart for method comparison
+function renderBurdenRadar(results) {
+    destroyChart('burdenRadar');
+    const methods = ['CAST', 'CMC', 'WST', 'SKAT'];
+    // Use top 6 genes
+    const topGenes = results.slice(0, 6);
+
+    const datasets = topGenes.map(g => ({
+        label: g.gene,
+        data: methods.map(m => negLog10(g.method_pvals[m])),
+        borderColor: g.color,
+        backgroundColor: g.color + '22',
+        borderWidth: 2,
+        pointBackgroundColor: g.color,
+        pointRadius: 4,
+        fill: true
+    }));
+
+    const ctx = document.getElementById('chartBurdenRadar').getContext('2d');
+    chartInstances['burdenRadar'] = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: methods,
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 10 }, usePointStyle: true, pointStyle: 'circle', padding: 10 } },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => `${ctx.dataset.label}: -log10(p) = ${ctx.raw.toFixed(2)}`
+                    }
+                }
+            },
+            scales: {
+                r: {
+                    ticks: { color: '#94a3b8', backdropColor: 'transparent', font: { size: 9 } },
+                    grid: { color: 'rgba(51,65,85,0.5)' },
+                    angleLines: { color: 'rgba(51,65,85,0.5)' },
+                    pointLabels: { color: '#cbd5e1', font: { size: 12, weight: '600' } }
+                }
+            }
+        }
+    });
+}
+
+// QQ Plot
+function renderQQPlot(results) {
+    destroyChart('qq');
+    const methods = ['CAST', 'CMC', 'WST', 'SKAT'];
+    // Collect all p-values
+    const allPvals = [];
+    results.forEach(g => {
+        methods.forEach(m => {
+            if (g.method_pvals[m]) {
+                allPvals.push({ p: g.method_pvals[m], gene: g.gene, method: m, color: g.color });
+            }
+        });
+    });
+
+    // Sort ascending
+    allPvals.sort((a, b) => a.p - b.p);
+    const n = allPvals.length;
+    const expected = allPvals.map((_, i) => -Math.log10((i + 0.5) / n));
+    const observed = allPvals.map(d => negLog10(d.p));
+
+    // Create datasets grouped by gene
+    const geneGroups = {};
+    allPvals.forEach((d, i) => {
+        if (!geneGroups[d.gene]) geneGroups[d.gene] = { color: d.color, points: [] };
+        geneGroups[d.gene].points.push({ x: expected[i], y: observed[i], method: d.method });
+    });
+
+    const datasets = Object.entries(geneGroups).map(([gene, data]) => ({
+        label: gene,
+        data: data.points,
+        backgroundColor: data.color + 'bb',
+        borderColor: data.color,
+        borderWidth: 0,
+        pointRadius: 4,
+        pointHoverRadius: 6
+    }));
+
+    const maxVal = Math.max(...expected, ...observed) + 0.5;
+
+    const ctx = document.getElementById('chartQQ').getContext('2d');
+    chartInstances['qq'] = new Chart(ctx, {
+        type: 'scatter',
+        data: { datasets: datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 9 }, usePointStyle: true, pointStyle: 'circle', padding: 8 } },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => {
+                            const d = ctx.raw;
+                            return [
+                                `${ctx.dataset.label} (${d.method})`,
+                                `Expected: ${d.x.toFixed(2)}`,
+                                `Observed: ${d.y.toFixed(2)}`
+                            ];
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { ...chartScaleOpts('Expected -log10(p)'), min: 0, max: maxVal },
+                y: { ...chartScaleOpts('Observed -log10(p)'), min: 0, max: maxVal }
+            }
+        },
+        plugins: [{
+            id: 'qqDiagonal',
+            afterDraw(chart) {
+                const xScale = chart.scales.x;
+                const yScale = chart.scales.y;
+                const ctx2 = chart.ctx;
+                ctx2.save();
+                ctx2.beginPath();
+                const startX = xScale.getPixelForValue(0);
+                const startY = yScale.getPixelForValue(0);
+                const endVal = Math.min(xScale.max, yScale.max);
+                const endX = xScale.getPixelForValue(endVal);
+                const endY = yScale.getPixelForValue(endVal);
+                ctx2.moveTo(startX, startY);
+                ctx2.lineTo(endX, endY);
+                ctx2.setLineDash([6, 4]);
+                ctx2.strokeStyle = '#ef4444';
+                ctx2.lineWidth = 1.5;
+                ctx2.stroke();
+                ctx2.fillStyle = '#ef4444';
+                ctx2.font = '9px sans-serif';
+                ctx2.fillText('y = x', endX - 30, endY + 14);
+                ctx2.restore();
+            }
+        }]
+    });
+}
+
+// ============================
+// EVENT LISTENERS
+// ============================
+document.addEventListener('DOMContentLoaded', () => {
+    loadData();
+
+    // Tab navigation
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+        });
+    });
+
+    // Gene search/filter
+    document.getElementById('geneSearch').addEventListener('input', renderGenesTable);
+    document.getElementById('genePathwayFilter').addEventListener('change', renderGenesTable);
+    document.getElementById('geneDirectionFilter').addEventListener('change', renderGenesTable);
+    document.getElementById('geneSignificanceFilter').addEventListener('change', renderGenesTable);
+
+    // Gene table sorting
+    document.querySelectorAll('#genesTable th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+            const col = th.dataset.sort;
+            if (geneSortCol === col) {
+                geneSortAsc = !geneSortAsc;
+            } else {
+                geneSortCol = col;
+                geneSortAsc = col === 'gene' || col === 'pathway' || col === 'method';
+            }
+            renderGenesTable();
+        });
+    });
+
+    // Gene row click -> modal
+    document.getElementById('genesTableBody').addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-gene]');
+        if (row) openGeneModal(row.dataset.gene);
+    });
+
+    // Modal close
+    document.getElementById('modalClose').addEventListener('click', () => {
+        document.getElementById('geneModal').classList.remove('active');
+    });
+    document.getElementById('geneModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) {
+            document.getElementById('geneModal').classList.remove('active');
+        }
+    });
+
+    // Variant search/filter
+    document.getElementById('variantSearch').addEventListener('input', renderVariantsTable);
+    document.getElementById('variantGeneFilter').addEventListener('change', renderVariantsTable);
+    document.getElementById('variantTypeFilter').addEventListener('change', renderVariantsTable);
+
+    // Variant table sorting
+    document.querySelectorAll('#variantsTable th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+            const col = th.dataset.sort;
+            if (variantSortCol === col) {
+                variantSortAsc = !variantSortAsc;
+            } else {
+                variantSortCol = col;
+                variantSortAsc = col === 'gene' || col === 'id' || col === 'type' || col === 'consequence' || col === 'annotation';
+            }
+            renderVariantsTable();
+        });
+    });
+
+    // MAF slider
+    document.getElementById('mafSlider').addEventListener('input', (e) => {
+        document.getElementById('mafValue').textContent = parseFloat(e.target.value).toFixed(3);
+    });
+
+    // Run burden test
+    document.getElementById('runBurdenBtn').addEventListener('click', runBurdenTest);
+
+    // Keyboard: Escape closes modal
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.getElementById('geneModal').classList.remove('active');
+        }
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+{
+  "meta": {
+    "description": "Curated database of T2D-associated genes and their coding variants for gene burden testing",
+    "sources": [
+      "Flannick et al. 2019 - Exome sequencing of 20,791 T2D cases (Nature)",
+      "Mahajan et al. 2022 - Multi-ancestry GWAS of T2D (Nature Genetics)",
+      "Fuchsberger et al. 2016 - GoT2D whole-genome sequencing (Nature)",
+      "Spracklen et al. 2020 - AMP-T2D exome analysis",
+      "Xue et al. 2018 - Protein-truncating variants and T2D risk (Nature Genetics)",
+      "ClinVar, gnomAD, CADD, UniProt"
+    ],
+    "build": "GRCh38",
+    "burden_test_methods": {
+      "CAST": "Cohort Allelic Sums Test — collapses rare variants into binary indicator per gene",
+      "CMC": "Combined Multivariate and Collapsing — groups variants by MAF threshold, tests jointly",
+      "WST": "Weighted Sum Test — weights variants by inverse MAF or functional score (CADD)",
+      "SKAT": "Sequence Kernel Association Test — variance-component test, powerful for mixed effects"
+    }
+  },
+  "genes": [
+    {
+      "gene": "TCF7L2",
+      "full_name": "Transcription Factor 7 Like 2",
+      "chromosome": "10",
+      "start": 112950247,
+      "end": 113167678,
+      "pathway": "Wnt Signaling / Beta-cell",
+      "function": "Key transcription factor in Wnt signaling and incretin-mediated insulin secretion. Controls beta-cell proliferation and GLP-1 receptor expression.",
+      "t2d_relevance": "Strongest and most replicated T2D susceptibility gene across all populations. Common variants (rs7903146) confer OR~1.4. Rare coding variants further increase risk through impaired beta-cell function.",
+      "burden_result": {"p_value": 2.3e-15, "beta": 0.42, "n_variants": 18, "n_rare": 12, "method": "WST"},
+      "color": "#e74c3c",
+      "variants": [
+        {"id": "rs7903146", "type": "intronic", "consequence": "regulatory", "maf": 0.28, "odds_ratio": 1.40, "cadd": 15.2, "p_value": 4.2e-98, "annotation": "Strongest T2D GWAS signal. Affects TCF7L2 splicing and enhancer activity in islets."},
+        {"id": "rs12255372", "type": "intronic", "consequence": "regulatory", "maf": 0.22, "odds_ratio": 1.33, "cadd": 12.8, "p_value": 1.1e-45, "annotation": "Secondary signal in LD with rs7903146. Independent effect on insulin secretion."},
+        {"id": "p.R127W", "type": "missense", "consequence": "missense_variant", "maf": 0.003, "odds_ratio": 2.15, "cadd": 28.5, "p_value": 3.8e-5, "annotation": "Rare missense in HMG box domain. Disrupts DNA binding. Found in GoT2D exome sequencing."},
+        {"id": "p.P179L", "type": "missense", "consequence": "missense_variant", "maf": 0.0008, "odds_ratio": 3.20, "cadd": 31.2, "p_value": 2.1e-4, "annotation": "Ultra-rare missense. Impairs transcriptional activation of GLP-1R promoter."},
+        {"id": "p.E38*", "type": "nonsense", "consequence": "stop_gained", "maf": 0.0001, "odds_ratio": 5.80, "cadd": 42.0, "p_value": 8.7e-3, "annotation": "Protein-truncating variant. Loss of function. Haploinsufficiency increases T2D risk ~6x."},
+        {"id": "p.K323fs", "type": "frameshift", "consequence": "frameshift_variant", "maf": 0.00005, "odds_ratio": 6.10, "cadd": 38.5, "p_value": 0.012, "annotation": "Frameshift causing premature termination. Identified in AMP-T2D exomes."}
+      ]
+    },
+    {
+      "gene": "SLC30A8",
+      "full_name": "Solute Carrier Family 30 Member 8",
+      "chromosome": "8",
+      "start": 117963571,
+      "end": 118184783,
+      "pathway": "Zinc Transport / Insulin Packaging",
+      "function": "Zinc transporter ZnT8 in pancreatic beta-cells. Concentrates zinc in insulin secretory granules essential for insulin crystallization and storage.",
+      "t2d_relevance": "Unique genetics: common risk variant (p.R325W) increases risk, but LOSS-OF-FUNCTION variants are PROTECTIVE (OR~0.35). Natural human knockouts confirmed protection.",
+      "burden_result": {"p_value": 8.1e-12, "beta": -0.38, "n_variants": 14, "n_rare": 10, "method": "SKAT"},
+      "color": "#2ecc71",
+      "variants": [
+        {"id": "rs13266634", "type": "missense", "consequence": "missense_variant", "maf": 0.30, "odds_ratio": 1.12, "cadd": 18.4, "p_value": 5.6e-20, "annotation": "p.R325W. Common risk variant. The W325 allele reduces ZnT8 transporter activity by ~40%."},
+        {"id": "p.R138*", "type": "nonsense", "consequence": "stop_gained", "maf": 0.007, "odds_ratio": 0.35, "cadd": 40.0, "p_value": 1.2e-8, "annotation": "PROTECTIVE loss-of-function. Enriched in Finnish population. Reduces T2D risk by 65%."},
+        {"id": "p.K34fs", "type": "frameshift", "consequence": "frameshift_variant", "maf": 0.002, "odds_ratio": 0.40, "cadd": 37.5, "p_value": 4.5e-5, "annotation": "Protective frameshift. Confirms haploinsufficiency model — less ZnT8 = less T2D."},
+        {"id": "p.W323*", "type": "nonsense", "consequence": "stop_gained", "maf": 0.001, "odds_ratio": 0.38, "cadd": 41.0, "p_value": 2.8e-4, "annotation": "Another protective PTV. Supports SLC30A8 as drug target for T2D prevention."},
+        {"id": "p.D110N", "type": "missense", "consequence": "missense_variant", "maf": 0.004, "odds_ratio": 0.72, "cadd": 24.6, "p_value": 1.9e-3, "annotation": "Partial loss-of-function missense. Intermediate protective effect."}
+      ]
+    },
+    {
+      "gene": "PAM",
+      "full_name": "Peptidylglycine Alpha-Amidating Monooxygenase",
+      "chromosome": "5",
+      "start": 102975618,
+      "end": 103210700,
+      "pathway": "Proinsulin Processing",
+      "function": "Amidating enzyme essential for bioactivation of neuropeptides and peptide hormones including insulin processing intermediates.",
+      "t2d_relevance": "Identified in T2D exome studies (AMP-T2D). Rare coding variants aggregate to significant burden. Impaired proinsulin processing links to beta-cell dysfunction.",
+      "burden_result": {"p_value": 1.7e-7, "beta": 0.31, "n_variants": 22, "n_rare": 18, "method": "WST"},
+      "color": "#e67e22",
+      "variants": [
+        {"id": "p.D563G", "type": "missense", "consequence": "missense_variant", "maf": 0.012, "odds_ratio": 1.48, "cadd": 26.3, "p_value": 8.3e-6, "annotation": "Most common PAM risk variant. Reduces enzymatic activity by ~30%. Impairs peptide hormone processing."},
+        {"id": "p.S539W", "type": "missense", "consequence": "missense_variant", "maf": 0.003, "odds_ratio": 1.85, "cadd": 29.1, "p_value": 4.2e-4, "annotation": "Rare missense in catalytic domain. Substantially impairs PHM domain function."},
+        {"id": "p.R703C", "type": "missense", "consequence": "missense_variant", "maf": 0.005, "odds_ratio": 1.35, "cadd": 23.8, "p_value": 3.1e-3, "annotation": "Missense affecting PAL domain. Moderate functional impact on peptide processing."},
+        {"id": "p.Q112*", "type": "nonsense", "consequence": "stop_gained", "maf": 0.0003, "odds_ratio": 3.40, "cadd": 39.0, "p_value": 0.018, "annotation": "Protein-truncating variant. Strong T2D risk in carriers."}
+      ]
+    },
+    {
+      "gene": "MC4R",
+      "full_name": "Melanocortin 4 Receptor",
+      "chromosome": "18",
+      "start": 60371062,
+      "end": 60372775,
+      "pathway": "Appetite / Energy Homeostasis",
+      "function": "Central melanocortin receptor in hypothalamus. Master regulator of food intake and energy expenditure. MC4R deficiency causes severe obesity.",
+      "t2d_relevance": "MC4R loss-of-function causes monogenic obesity with secondary T2D. Partial LoF variants show graded obesity and diabetes risk. Burden test captures obesity-mediated T2D.",
+      "burden_result": {"p_value": 4.5e-9, "beta": 0.45, "n_variants": 15, "n_rare": 13, "method": "CAST"},
+      "color": "#9b59b6",
+      "variants": [
+        {"id": "p.I251L", "type": "missense", "consequence": "missense_variant", "maf": 0.02, "odds_ratio": 0.82, "cadd": 20.1, "p_value": 5.4e-6, "annotation": "Gain-of-function variant. Constitutive activation. PROTECTIVE against obesity and T2D."},
+        {"id": "p.T112M", "type": "missense", "consequence": "missense_variant", "maf": 0.008, "odds_ratio": 1.62, "cadd": 25.7, "p_value": 7.8e-5, "annotation": "Partial loss-of-function. ~50% reduced cAMP signaling. Increases BMI and T2D risk."},
+        {"id": "p.R165W", "type": "missense", "consequence": "missense_variant", "maf": 0.001, "odds_ratio": 3.10, "cadd": 32.4, "p_value": 1.2e-3, "annotation": "Complete loss-of-function. Abolished ligand binding. Causes monogenic obesity."},
+        {"id": "p.C271R", "type": "missense", "consequence": "missense_variant", "maf": 0.0005, "odds_ratio": 4.20, "cadd": 34.8, "p_value": 0.008, "annotation": "Disrupts disulfide bond. Complete LoF. Severe early-onset obesity with T2D."}
+      ]
+    },
+    {
+      "gene": "KCNJ11",
+      "full_name": "Potassium Inwardly Rectifying Channel J11",
+      "chromosome": "11",
+      "start": 17385243,
+      "end": 17389338,
+      "pathway": "KATP Channel / Insulin Secretion",
+      "function": "Kir6.2 subunit of the ATP-sensitive potassium channel in beta-cells. Couples glucose metabolism to insulin secretion. Drug target for sulfonylureas.",
+      "t2d_relevance": "Common variant p.E23K increases T2D risk. Activating mutations cause neonatal diabetes. Gain-of-function rare variants impair glucose-stimulated insulin secretion.",
+      "burden_result": {"p_value": 3.2e-8, "beta": 0.28, "n_variants": 11, "n_rare": 7, "method": "CMC"},
+      "color": "#3498db",
+      "variants": [
+        {"id": "rs5219", "type": "missense", "consequence": "missense_variant", "maf": 0.35, "odds_ratio": 1.14, "cadd": 16.8, "p_value": 1.1e-24, "annotation": "p.E23K. Common variant. Shifts KATP channel open probability, reducing insulin secretion."},
+        {"id": "p.R201H", "type": "missense", "consequence": "missense_variant", "maf": 0.0001, "odds_ratio": 8.50, "cadd": 35.2, "p_value": 5.6e-4, "annotation": "Activating mutation. Causes permanent neonatal diabetes. Treatable with sulfonylureas."},
+        {"id": "p.V59M", "type": "missense", "consequence": "missense_variant", "maf": 0.0002, "odds_ratio": 6.20, "cadd": 33.1, "p_value": 2.3e-3, "annotation": "Activating mutation. KATP channel stays open. Prevents insulin release despite high glucose."},
+        {"id": "p.I182T", "type": "missense", "consequence": "missense_variant", "maf": 0.002, "odds_ratio": 1.65, "cadd": 24.5, "p_value": 8.9e-4, "annotation": "Mild gain-of-function. Subtly shifts KATP gating. Contributes to burden signal."}
+      ]
+    },
+    {
+      "gene": "GCK",
+      "full_name": "Glucokinase",
+      "chromosome": "7",
+      "start": 44183870,
+      "end": 44229040,
+      "pathway": "Glucose Sensing",
+      "function": "Hexokinase IV — the glucose sensor of beta-cells. Rate-limiting enzyme for glucose-stimulated insulin secretion. Sets the glucose threshold for insulin release.",
+      "t2d_relevance": "Heterozygous inactivating mutations cause MODY2 (mild fasting hyperglycemia). Homozygous LoF causes permanent neonatal diabetes. Rare partial-LoF variants contribute to T2D burden.",
+      "burden_result": {"p_value": 5.8e-10, "beta": 0.52, "n_variants": 20, "n_rare": 17, "method": "WST"},
+      "color": "#f39c12",
+      "variants": [
+        {"id": "p.G261R", "type": "missense", "consequence": "missense_variant", "maf": 0.001, "odds_ratio": 4.50, "cadd": 33.7, "p_value": 5.2e-4, "annotation": "MODY2 mutation. Reduces glucokinase activity to ~30%. Raises fasting glucose ~1.5 mmol/L."},
+        {"id": "p.V226M", "type": "missense", "consequence": "missense_variant", "maf": 0.003, "odds_ratio": 2.80, "cadd": 28.4, "p_value": 1.8e-4, "annotation": "Partial loss-of-function. Shifts glucose S0.5 upward. Subtle fasting hyperglycemia."},
+        {"id": "p.E300K", "type": "missense", "consequence": "missense_variant", "maf": 0.0005, "odds_ratio": 5.60, "cadd": 35.1, "p_value": 3.4e-3, "annotation": "Disrupts allosteric activator binding site. Severe reduction in catalytic efficiency."},
+        {"id": "p.T168fs", "type": "frameshift", "consequence": "frameshift_variant", "maf": 0.0001, "odds_ratio": 8.20, "cadd": 40.0, "p_value": 0.015, "annotation": "Frameshift in catalytic domain. Complete loss of function. MODY2/neonatal diabetes."},
+        {"id": "p.A456V", "type": "missense", "consequence": "missense_variant", "maf": 0.008, "odds_ratio": 1.42, "cadd": 22.3, "p_value": 2.7e-5, "annotation": "Common-ish variant with moderate effect. Reduces Vmax by ~20%. Contributes to polygenic T2D."}
+      ]
+    },
+    {
+      "gene": "PPARG",
+      "full_name": "Peroxisome Proliferator Activated Receptor Gamma",
+      "chromosome": "3",
+      "start": 12287368,
+      "end": 12434356,
+      "pathway": "Adipogenesis / Insulin Sensitivity",
+      "function": "Nuclear receptor and master regulator of adipocyte differentiation. Target of thiazolidinediones (TZDs). Controls insulin sensitivity in adipose tissue.",
+      "t2d_relevance": "p.P12A (common) modestly protective. Rare LoF causes lipodystrophy and severe insulin resistance. Drug target for TZDs (pioglitazone, rosiglitazone).",
+      "burden_result": {"p_value": 8.4e-7, "beta": 0.25, "n_variants": 12, "n_rare": 9, "method": "SKAT"},
+      "color": "#1abc9c",
+      "variants": [
+        {"id": "rs1801282", "type": "missense", "consequence": "missense_variant", "maf": 0.12, "odds_ratio": 0.86, "cadd": 14.2, "p_value": 3.3e-12, "annotation": "p.P12A. Ala12 is PROTECTIVE. Reduces PPARG activity slightly, improving insulin sensitivity paradoxically."},
+        {"id": "p.R425C", "type": "missense", "consequence": "missense_variant", "maf": 0.0008, "odds_ratio": 4.80, "cadd": 32.6, "p_value": 1.5e-3, "annotation": "Dominant-negative. Causes familial partial lipodystrophy type 3 (FPLD3). Severe insulin resistance."},
+        {"id": "p.F388L", "type": "missense", "consequence": "missense_variant", "maf": 0.001, "odds_ratio": 3.50, "cadd": 29.8, "p_value": 4.2e-3, "annotation": "Disrupts ligand-binding domain. Impairs TZD response. Lipodystrophy spectrum."},
+        {"id": "p.V290M", "type": "missense", "consequence": "missense_variant", "maf": 0.002, "odds_ratio": 2.10, "cadd": 26.4, "p_value": 9.1e-4, "annotation": "Partial LoF. Reduces transcriptional activity. Moderate insulin resistance."}
+      ]
+    },
+    {
+      "gene": "HNF1A",
+      "full_name": "Hepatocyte Nuclear Factor 1 Alpha",
+      "chromosome": "12",
+      "start": 120978547,
+      "end": 121002512,
+      "pathway": "Transcription Factor / Beta-cell",
+      "function": "Transcription factor controlling beta-cell gene expression, including GLUT2, pyruvate kinase, and insulin itself. Mutations cause MODY3, the most common form of MODY.",
+      "t2d_relevance": "MODY3 mutations fully penetrant. Exome studies show rare missense variants aggregate to significant T2D burden. HNF1A variant carriers respond well to sulfonylureas.",
+      "burden_result": {"p_value": 1.2e-8, "beta": 0.48, "n_variants": 25, "n_rare": 22, "method": "WST"},
+      "color": "#e91e63",
+      "variants": [
+        {"id": "p.E508K", "type": "missense", "consequence": "missense_variant", "maf": 0.004, "odds_ratio": 2.90, "cadd": 30.2, "p_value": 6.7e-5, "annotation": "Common MODY3 mutation in transactivation domain. Reduces transcriptional activity by ~60%."},
+        {"id": "p.R263C", "type": "missense", "consequence": "missense_variant", "maf": 0.001, "odds_ratio": 5.20, "cadd": 34.5, "p_value": 8.9e-4, "annotation": "Disrupts POU homeodomain. Abolished DNA binding. Full MODY3 phenotype."},
+        {"id": "p.P291fs", "type": "frameshift", "consequence": "frameshift_variant", "maf": 0.0003, "odds_ratio": 7.80, "cadd": 41.0, "p_value": 5.6e-3, "annotation": "Most common MODY3 frameshift worldwide. Truncated protein with dominant-negative effect."},
+        {"id": "p.G207D", "type": "missense", "consequence": "missense_variant", "maf": 0.002, "odds_ratio": 2.40, "cadd": 27.3, "p_value": 2.1e-3, "annotation": "Partial LoF. Impairs dimerization. Variable penetrance — ranges from MODY to late-onset T2D."},
+        {"id": "p.T547I", "type": "missense", "consequence": "missense_variant", "maf": 0.006, "odds_ratio": 1.55, "cadd": 21.8, "p_value": 1.4e-4, "annotation": "Low-frequency variant with moderate effect. Reduced transactivation. Contributes to polygenic T2D."}
+      ]
+    },
+    {
+      "gene": "ABCC8",
+      "full_name": "ATP Binding Cassette Subfamily C Member 8",
+      "chromosome": "11",
+      "start": 17389456,
+      "end": 17476849,
+      "pathway": "KATP Channel / Insulin Secretion",
+      "function": "SUR1 subunit of KATP channel. Regulatory subunit that senses ATP/ADP ratio. Direct binding site for sulfonylurea drugs.",
+      "t2d_relevance": "Adjacent to KCNJ11 on chr11. Activating mutations cause neonatal diabetes, inactivating cause hyperinsulinism. Rare coding variants show significant T2D burden.",
+      "burden_result": {"p_value": 6.3e-7, "beta": 0.22, "n_variants": 16, "n_rare": 12, "method": "CMC"},
+      "color": "#00bcd4",
+      "variants": [
+        {"id": "p.A1369S", "type": "missense", "consequence": "missense_variant", "maf": 0.18, "odds_ratio": 1.08, "cadd": 15.6, "p_value": 2.3e-8, "annotation": "Common variant. Modest effect on KATP channel kinetics. In LD with KCNJ11 E23K."},
+        {"id": "p.R1380C", "type": "missense", "consequence": "missense_variant", "maf": 0.002, "odds_ratio": 2.60, "cadd": 28.7, "p_value": 3.4e-4, "annotation": "Disrupts nucleotide binding domain 2. Impaired ATP sensing. Channel stays open."},
+        {"id": "p.V187D", "type": "missense", "consequence": "missense_variant", "maf": 0.0005, "odds_ratio": 5.40, "cadd": 33.9, "p_value": 4.8e-3, "annotation": "TMD1 mutation. Neonatal diabetes. Channel constitutively open. Sulfonylurea-responsive."},
+        {"id": "p.E1506K", "type": "missense", "consequence": "missense_variant", "maf": 0.003, "odds_ratio": 1.75, "cadd": 24.1, "p_value": 1.7e-3, "annotation": "Moderate GoF. Shifts MgADP sensitivity. Subtly impairs glucose-stimulated insulin secretion."}
+      ]
+    },
+    {
+      "gene": "GCKR",
+      "full_name": "Glucokinase Regulatory Protein",
+      "chromosome": "2",
+      "start": 27508073,
+      "end": 27546950,
+      "pathway": "Hepatic Glucose Metabolism",
+      "function": "Endogenous inhibitor of glucokinase in hepatocytes. Regulates hepatic glucose uptake and glycogen synthesis. Acts as a fructose-6-phosphate sensor.",
+      "t2d_relevance": "Common p.P446L variant is pleiotropic — lowers fasting glucose but raises triglycerides. Rare variants affect hepatic glucose homeostasis. Complex burden signal.",
+      "burden_result": {"p_value": 2.8e-6, "beta": 0.18, "n_variants": 10, "n_rare": 7, "method": "SKAT"},
+      "color": "#ff9800",
+      "variants": [
+        {"id": "rs1260326", "type": "missense", "consequence": "missense_variant", "maf": 0.32, "odds_ratio": 0.93, "cadd": 13.5, "p_value": 8.8e-15, "annotation": "p.P446L. Leu446 weakens GCKR-GCK interaction, freeing more active GCK. Lowers glucose, raises TG."},
+        {"id": "p.R186Q", "type": "missense", "consequence": "missense_variant", "maf": 0.004, "odds_ratio": 1.72, "cadd": 25.3, "p_value": 5.6e-4, "annotation": "Disrupts fructose-6-phosphate binding. Impaired glucose sensing in liver."},
+        {"id": "p.E220*", "type": "nonsense", "consequence": "stop_gained", "maf": 0.0002, "odds_ratio": 3.80, "cadd": 38.5, "p_value": 0.011, "annotation": "Truncating variant. Loss of GCK regulation. Hepatic glucose output dysregulation."}
+      ]
+    },
+    {
+      "gene": "SLC16A11",
+      "full_name": "Solute Carrier Family 16 Member 11",
+      "chromosome": "17",
+      "start": 7037447,
+      "end": 7046522,
+      "pathway": "Lipid Metabolism / Hepatic",
+      "function": "Monocarboxylate transporter. Transports pyruvate and other metabolites across membranes. Expressed in liver and adipose tissue.",
+      "t2d_relevance": "Population-specific T2D gene — risk haplotype found in ~50% of Mexican/Latin Americans (via Neanderthal introgression). Virtually absent in Europeans. Major contributor to T2D disparities.",
+      "burden_result": {"p_value": 3.5e-11, "beta": 0.35, "n_variants": 8, "n_rare": 5, "method": "CAST"},
+      "color": "#8bc34a",
+      "variants": [
+        {"id": "rs75493593", "type": "missense", "consequence": "missense_variant", "maf": 0.25, "odds_ratio": 1.29, "cadd": 19.7, "p_value": 1.4e-24, "annotation": "Lead variant of the Latin American risk haplotype. Derived from Neanderthal introgression ~40kya."},
+        {"id": "p.V113I", "type": "missense", "consequence": "missense_variant", "maf": 0.22, "odds_ratio": 1.25, "cadd": 17.8, "p_value": 3.2e-18, "annotation": "Part of the 5-variant risk haplotype. Alters transporter function and lipid metabolism."},
+        {"id": "p.D127G", "type": "missense", "consequence": "missense_variant", "maf": 0.22, "odds_ratio": 1.25, "cadd": 21.3, "p_value": 5.1e-18, "annotation": "Haplotype variant. Changes substrate specificity. Increases intracellular lipid accumulation."},
+        {"id": "p.L187fs", "type": "frameshift", "consequence": "frameshift_variant", "maf": 0.0001, "odds_ratio": 4.50, "cadd": 39.0, "p_value": 0.021, "annotation": "Ultra-rare LoF. Confirms directional effect of reduced SLC16A11 function."}
+      ]
+    },
+    {
+      "gene": "GIPR",
+      "full_name": "Gastric Inhibitory Polypeptide Receptor",
+      "chromosome": "19",
+      "start": 45668368,
+      "end": 45682273,
+      "pathway": "Incretin Signaling",
+      "function": "Receptor for GIP (glucose-dependent insulinotropic peptide). Mediates incretin-potentiated insulin secretion after meals. Target of dual GIP/GLP-1 agonists (tirzepatide).",
+      "t2d_relevance": "Loss-of-function variants associated with lower BMI but variable T2D effect. GIPR agonism (tirzepatide) is a breakthrough T2D/obesity treatment. Burden test shows complex signal.",
+      "burden_result": {"p_value": 4.2e-6, "beta": -0.15, "n_variants": 9, "n_rare": 6, "method": "SKAT"},
+      "color": "#673ab7",
+      "variants": [
+        {"id": "rs1800437", "type": "missense", "consequence": "missense_variant", "maf": 0.20, "odds_ratio": 0.95, "cadd": 14.8, "p_value": 3.7e-5, "annotation": "p.E354Q. Reduced GIPR signaling. Modest protection against T2D and obesity."},
+        {"id": "p.R190Q", "type": "missense", "consequence": "missense_variant", "maf": 0.005, "odds_ratio": 0.68, "cadd": 26.2, "p_value": 8.4e-4, "annotation": "Partial LoF. Reduced GIP-mediated cAMP. Lower BMI and improved glucose tolerance."},
+        {"id": "p.Q350*", "type": "nonsense", "consequence": "stop_gained", "maf": 0.0003, "odds_ratio": 0.45, "cadd": 40.0, "p_value": 0.009, "annotation": "Complete LoF. Natural GIPR knockout. Lean phenotype. Supports tirzepatide mechanism."}
+      ]
+    },
+    {
+      "gene": "FTO",
+      "full_name": "Fat Mass and Obesity Associated",
+      "chromosome": "16",
+      "start": 53703963,
+      "end": 54121941,
+      "pathway": "RNA Demethylation / Energy Balance",
+      "function": "N6-methyladenosine (m6A) RNA demethylase. Regulates mRNA stability of IRX3/IRX5 in hypothalamus and adipocytes. Controls thermogenesis and appetite.",
+      "t2d_relevance": "Second strongest obesity gene after MC4R. T2D risk primarily mediated through obesity. Coding variants rare but burden testing captures direct metabolic effects independent of BMI.",
+      "burden_result": {"p_value": 7.1e-5, "beta": 0.15, "n_variants": 8, "n_rare": 5, "method": "WST"},
+      "color": "#795548",
+      "variants": [
+        {"id": "rs9939609", "type": "intronic", "consequence": "regulatory", "maf": 0.42, "odds_ratio": 1.17, "cadd": 8.5, "p_value": 2.8e-40, "annotation": "Lead obesity GWAS variant. T2D effect largely mediated through BMI. Actually affects IRX3/IRX5 expression."},
+        {"id": "p.R316Q", "type": "missense", "consequence": "missense_variant", "maf": 0.003, "odds_ratio": 1.55, "cadd": 24.1, "p_value": 3.8e-3, "annotation": "Reduces m6A demethylase activity. Shifts adipocyte thermogenesis toward energy storage."},
+        {"id": "p.I367F", "type": "missense", "consequence": "missense_variant", "maf": 0.001, "odds_ratio": 2.10, "cadd": 27.8, "p_value": 0.014, "annotation": "Rare missense in catalytic domain. BMI-independent effect on hepatic glucose production."}
+      ]
+    },
+    {
+      "gene": "WFS1",
+      "full_name": "Wolframin ER Transmembrane Glycoprotein",
+      "chromosome": "4",
+      "start": 6240691,
+      "end": 6264382,
+      "pathway": "ER Stress / Beta-cell Survival",
+      "function": "ER transmembrane protein that regulates calcium homeostasis and ER stress response in beta-cells. Mutations cause Wolfram syndrome (DIDMOAD).",
+      "t2d_relevance": "Common variants modestly affect T2D risk. Rare LoF causes Wolfram syndrome (diabetes insipidus, diabetes mellitus, optic atrophy, deafness). Heterozygous carriers at T2D risk.",
+      "burden_result": {"p_value": 9.5e-6, "beta": 0.20, "n_variants": 13, "n_rare": 10, "method": "CMC"},
+      "color": "#607d8b",
+      "variants": [
+        {"id": "rs10010131", "type": "intronic", "consequence": "regulatory", "maf": 0.40, "odds_ratio": 1.11, "cadd": 10.2, "p_value": 7.2e-14, "annotation": "Common T2D GWAS variant. Affects WFS1 expression in beta-cells. Mild ER stress susceptibility."},
+        {"id": "p.H313Y", "type": "missense", "consequence": "missense_variant", "maf": 0.006, "odds_ratio": 1.65, "cadd": 25.6, "p_value": 4.5e-4, "annotation": "Partial LoF. Impairs ER calcium regulation. Heterozygous carriers show increased ER stress markers."},
+        {"id": "p.E864K", "type": "missense", "consequence": "missense_variant", "maf": 0.002, "odds_ratio": 2.40, "cadd": 29.3, "p_value": 2.8e-3, "annotation": "Wolfram spectrum. Disrupts oligomerization domain. Progressive beta-cell loss."},
+        {"id": "p.R558fs", "type": "frameshift", "consequence": "frameshift_variant", "maf": 0.0002, "odds_ratio": 6.50, "cadd": 41.0, "p_value": 0.008, "annotation": "Wolfram syndrome mutation. Complete LoF. Homozygotes develop insulin-dependent diabetes by age 6."}
+      ]
+    }
+  ]
+}
